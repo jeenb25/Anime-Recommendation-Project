@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                     String       @id @default(cuid())
+  email                  String       @unique
+  displayName            String
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
+  ratings                Rating[]
+  watchlistItems         WatchlistItem[]
+  sentFriendRequests     Friendship[] @relation("FriendRequestsSent")
+  receivedFriendRequests Friendship[] @relation("FriendRequestsReceived")
+}
+
+model Anime {
+  id             Int             @id
+  title          String
+  coverImage     String?
+  genres         String[]
+  averageScore   Int?
+  episodes       Int?
+  seasonYear     Int?
+  format         String?
+  updatedAt      DateTime        @updatedAt
+  ratings        Rating[]
+  watchlistItems WatchlistItem[]
+
+  @@index([seasonYear])
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  score     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  animeId   Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  anime     Anime    @relation(fields: [animeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, animeId])
+  @@index([userId, score])
+}
+
+model WatchlistItem {
+  id        String      @id @default(cuid())
+  status    WatchStatus @default(PLANNING)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  userId    String
+  animeId   Int
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  anime     Anime       @relation(fields: [animeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, animeId])
+  @@index([userId, status])
+}
+
+model Friendship {
+  id          String           @id @default(cuid())
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  requesterId String
+  addresseeId String
+  requester   User             @relation("FriendRequestsSent", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee   User             @relation("FriendRequestsReceived", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId, status])
+}
+
+enum WatchStatus {
+  PLANNING
+  WATCHING
+  COMPLETED
+  DROPPED
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  BLOCKED
+}

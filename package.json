@@ -1,0 +1,21 @@
+{
+  "name": "anilens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A full-stack anime taste analysis and recommendation starter.",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev:web": "npm run dev --workspace @anilens/web",
+    "dev:api": "npm run dev --workspace @anilens/api",
+    "build": "npm run build --workspace @anilens/api && npm run build --workspace @anilens/web",
+    "typecheck": "npm run typecheck --workspace @anilens/api && npm run typecheck --workspace @anilens/web",
+    "db:migrate": "npm run db:migrate --workspace @anilens/api",
+    "db:seed": "npm run db:seed --workspace @anilens/api",
+    "db:studio": "npm run db:studio --workspace @anilens/api"
+  }
+}
